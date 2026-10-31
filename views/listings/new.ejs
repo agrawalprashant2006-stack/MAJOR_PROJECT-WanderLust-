@@ -1,27 +1,69 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>WanderLustt</title>
-</head>
-<body>
-    <h3>Create a new listing</h3>
+<% layout("/layouts/boilerplate") %>
+<div class="row">
+<div class="col-8 offset-2">
+    <br><br>
+   <h3>Create a new listing</h3>
     <form method="POST" action="/listings">
-        <input name="listing[title]" placeholder="enter title" type="text">
-        <br> <br>
-        <input type="text" name="listing[description]" placeholder="enter description">
-        <br><br>
-        <input type="text" name="listing[image]" placeholder="enter image URL/Link">
-        <br><br>
-        <input type="number" name="listing[price]" placeholder="enter price">
-        <br><br>
-        <input type="text" name="listing[country]" placeholder="enter country">
-        <br><br>
-        <input type="text" name="listing[location]" placeholder="enter location" >
-        <br><br>
-        <button>Add</button>
+        <div class="mb-3">
+       <label for="title" class="form-label">Title</label>
+        <input 
+        name="listing[title]" 
+        placeholder="Add a catchy title" 
+        type="text"
+        class="form-control"
+        required
+        />
+        </div>
+        <div class="mb-3">
+            <label for="description" class="form-label">Description</label>
+            <textarea 
+              name="listing[description]"
+              class="form-control"
+            ></textarea>
+        </div>
+       <div class="mb-3">
+    <label for="image" class="form-label">Image Link</label>
+    <input
+        type="text"
+        name="listing[image][url]"
+        placeholder="Enter image URL"
+        class="form-control"
+    >
+</div>
+       <div class="row">
+
+    <div class="mb-3 col-md-4">
+        <label for="price" class="form-label">Price</label>
+        <input
+            type="number"
+            name="listing[price]"
+            placeholder="1200"
+            class="form-control"
+        >
+    </div>
+
+    <div class="mb-3 col-md-8">
+        <label for="country" class="form-label">Country</label>
+        <input
+            type="text"
+            name="listing[country]"
+            placeholder="India"
+            class="form-control"
+        >
+    </div>
+
+</div>
+       <div class="mb-3">
+          <label for="location" class="form-label">Location</label>
+          <input
+           type="text" 
+           name="listing[location]" 
+           placeholder="Jaipur, Rajasthan" >
+       </div>
+        <button class="btn btn-dark add-btn" class="mb-3 " >Add</button>
+        <br><br><br>
     </form>
     
-</body>
-</html>
+</div>
+</div>
+    
