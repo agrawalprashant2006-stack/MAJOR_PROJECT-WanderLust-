@@ -1,17 +1,62 @@
-<footer>
-    <div class="f-info">
-      <div class="f-info-socials">
-        <i style="color:#1877F2;" class="fa-brands fa-facebook"></i>
-        <i style="color:#405DE6;" class="fa-brands fa-instagram"></i>
-        <i style="color:#1877F2;" class="fa-brands fa-linkedin"></i>
+<footer class="wl-footer mt-auto">
+    <div class="container py-5">
+        <div class="row g-4">
+            <div class="col-lg-4 col-md-6">
+                <a class="d-inline-flex align-items-center gap-2 text-decoration-none mb-3" href="/">
+                    <span class="brand-icon-wrap">
+                        <i class="fa-regular fa-compass"></i>
+                    </span>
+                    <span class="brand-wordmark text-dark fs-5 fw-bold">WanderLust</span>
+                </a>
+                <p class="text-muted small mb-3" style="max-width: 300px;">
+                    Discover handpicked villas, mountain cabins, beachfront retreats, and boutique city stays across the globe.
+                </p>
+                <div class="f-info-socials d-flex gap-3">
+                    <a href="https://facebook.com" target="_blank" rel="noopener" aria-label="Facebook" class="social-pill"><i class="fa-brands fa-facebook-f"></i></a>
+                    <a href="https://instagram.com" target="_blank" rel="noopener" aria-label="Instagram" class="social-pill"><i class="fa-brands fa-instagram"></i></a>
+                    <a href="https://linkedin.com" target="_blank" rel="noopener" aria-label="LinkedIn" class="social-pill"><i class="fa-brands fa-linkedin-in"></i></a>
+                </div>
+            </div>
+
+            <div class="col-6 col-lg-2 col-md-3">
+                <h6 class="fw-bold text-dark mb-3">Explore</h6>
+                <ul class="list-unstyled footer-list small">
+                    <li><a href="/listings">All Stays</a></li>
+                    <li><a href="/listings?category=Beachfront">Beachfront</a></li>
+                    <li><a href="/listings?category=Mountains">Mountains</a></li>
+                    <li><a href="/listings?category=Luxury">Luxury Villas</a></li>
+                </ul>
+            </div>
+
+            <div class="col-6 col-lg-3 col-md-3">
+                <h6 class="fw-bold text-dark mb-3">Hosting</h6>
+                <ul class="list-unstyled footer-list small">
+                    <li><a href="/listings/new">List Your Property</a></li>
+                    <li><a href="/listings?category=Cabins">Cabins &amp; Cottages</a></li>
+                    <li><a href="/listings?category=Iconic%20Cities">Iconic Cities</a></li>
+                    <li><a href="/listings?category=Treehouses">Treehouse Retreats</a></li>
+                </ul>
+            </div>
+
+            <div class="col-lg-3 col-md-12">
+                <h6 class="fw-bold text-dark mb-3">Support &amp; Legal</h6>
+                <ul class="list-unstyled footer-list small">
+                    <li><a href="/privacy">Privacy Policy</a></li>
+                    <li><a href="/terms">Terms of Service</a></li>
+                    <li><span class="text-muted">24/7 Traveler Support</span></li>
+                </ul>
+            </div>
         </div>
-<div class="d-info-brands" style="color: black;">
-    Wanderlust Private Limited
-</div>
-<div class="f-info-links">
-   <a href="/privacy">Privacy</a>
-   <a href="/terms">Terms</a>
-</div>
-       
+
+        <hr class="my-4 border-secondary-subtle">
+
+        <div class="d-flex flex-column flex-sm-row justify-content-between align-items-center gap-2 small text-muted">
+            <div>&copy; <%= new Date().getFullYear() %> WanderLust Private Limited. All rights reserved.</div>
+            <div class="d-flex gap-3">
+                <a href="/privacy" class="text-muted text-decoration-none">Privacy</a>
+                <a href="/terms" class="text-muted text-decoration-none">Terms</a>
+                <span><i class="fa-solid fa-globe me-1"></i> English (IN)</span>
+            </div>
+        </div>
     </div>
 </footer>

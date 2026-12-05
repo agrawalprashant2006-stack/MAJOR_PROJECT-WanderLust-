@@ -1,39 +1,344 @@
 <% layout("/layouts/boilerplate") %>
 
-<div class="row mt-3">
-    <div class="col-8 offset-2">
-        <h3>Listing Details:</h3>
+<%
+const reviewCount = listing.reviews ? listing.reviews.length : 0;
+const avgRating = reviewCount > 0
+    ? (listing.reviews.reduce((sum, r) => sum + r.rating, 0) / reviewCount).toFixed(1)
+    : null;
+const cleanDesc = (listing.description || "").replace(/\s+required\s*$/i, "").trim();
+const amenitiesList = (listing.amenities && listing.amenities.length > 0)
+    ? listing.amenities
+    : ["Fast Wi-Fi", "Air Conditioning", "Self Check-in", "Free Parking"];
+%>
 
-    <div class="card col-6 offset-2 show-card">
-        <img
-            src="<%= listing.image.url %>"
-            class="card-img-top show-img"
-            alt="listing_image"
-        >
+<div class="container py-4">
+    <!-- Breadcrumb -->
+    <nav aria-label="breadcrumb" class="mb-3">
+        <ol class="breadcrumb small mb-0">
+            <li class="breadcrumb-item"><a href="/" class="text-decoration-none text-muted">Home</a></li>
+            <li class="breadcrumb-item"><a href="/listings" class="text-decoration-none text-muted">Explore</a></li>
+            <li class="breadcrumb-item active text-dark fw-semibold" aria-current="page"><%= listing.title %></li>
+        </ol>
+    </nav>
 
-        <div class="card-body">
-            <p class="card-text">
-                <b><%= listing.title %></b><br>
-                <%= listing.description %><br>
-                &#8377; <%= listing.price.toLocaleString("en-IN") %><br>
-                <%= listing.location %><br>
-                <%= listing.country %><br>
+    <!-- Title & Quick Actions -->
+    <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-end gap-3 mb-3">
+        <div>
+            <div class="d-flex flex-wrap align-items-center gap-2 mb-2">
+                <span class="badge rounded-pill bg-danger-subtle text-danger fw-semibold px-3 py-2">
+                    <%= listing.category || "Trending" %>
+                </span>
+                <% if (avgRating) { %>
+                    <span class="badge rounded-pill bg-light text-dark border px-3 py-2">
+                        <i class="fa-solid fa-star text-warning me-1"></i>
+                        <%= avgRating %> (<%= reviewCount %> review<%= reviewCount === 1 ? "" : "s" %>)
+                    </span>
+                <% } else { %>
+                    <span class="badge rounded-pill bg-light text-muted border px-3 py-2">New Listing</span>
+                <% } %>
+            </div>
+            <h1 class="fw-bold mb-1 h2"><%= listing.title %></h1>
+            <p class="text-muted mb-0">
+                <i class="fa-solid fa-location-dot text-danger me-1"></i>
+                <%= listing.location %>, <%= listing.country %>
             </p>
         </div>
+
+        <div class="d-flex align-items-center gap-2">
+            <button type="button" class="btn btn-outline-secondary btn-sm rounded-pill px-3" id="shareListingBtn">
+                <i class="fa-solid fa-arrow-up-from-bracket me-1"></i> Share
+            </button>
+            <button type="button" class="btn btn-outline-danger btn-sm rounded-pill px-3 wishlist-btn position-static" style="width: auto; height: auto; background: transparent; color: var(--brand); border: 1px solid var(--brand);" data-id="<%= listing._id %>">
+                <i class="fa-regular fa-heart me-1"></i> Save
+            </button>
+        </div>
     </div>
-    <br>
+
+    <!-- Hero Image -->
+    <div class="mb-4">
+        <img
+            src="<%= listing.image && listing.image.url ? listing.image.url : 'https://placehold.co/1200x600?text=WanderLust+Stay' %>"
+            class="show-hero-img"
+            alt="<%= listing.title %>"
+            onerror="this.src='https://placehold.co/1200x600?text=WanderLust+Stay'"
+        >
+    </div>
+
+    <!-- Main 2-Column Content -->
+    <div class="row g-5">
+        <!-- Left Details Column -->
+        <div class="col-lg-7">
+            <!-- Property Specs -->
+            <div class="d-flex flex-wrap gap-3 pb-4 mb-4 border-bottom">
+                <div class="amenity-chip">
+                    <i class="fa-solid fa-user-group text-danger"></i>
+                    <span><%= listing.guests || 2 %> Guests</span>
+                </div>
+                <div class="amenity-chip">
+                    <i class="fa-solid fa-bed text-danger"></i>
+                    <span><%= listing.bedrooms || 1 %> Bedroom<%= (listing.bedrooms || 1) > 1 ? "s" : "" %></span>
+                </div>
+                <div class="amenity-chip">
+                    <i class="fa-solid fa-bath text-danger"></i>
+                    <span><%= listing.bathrooms || 1 %> Bathroom<%= (listing.bathrooms || 1) > 1 ? "s" : "" %></span>
+                </div>
+            </div>
+
+            <!-- Description -->
+            <div class="pb-4 mb-4 border-bottom">
+                <h4 class="fw-bold mb-3">About this place</h4>
+                <p class="text-secondary fs-6 lh-lg mb-0"><%= cleanDesc %></p>
+            </div>
+
+            <!-- Amenities -->
+            <div class="pb-4 mb-4 border-bottom">
+                <h4 class="fw-bold mb-3">What this place offers</h4>
+                <div class="row g-2">
+                    <% for (let amenity of amenitiesList) { %>
+                        <div class="col-sm-6">
+                            <div class="amenity-chip w-100">
+                                <i class="fa-solid fa-circle-check text-success"></i>
+                                <span><%= amenity %></span>
+                            </div>
+                        </div>
+                    <% } %>
+                </div>
+            </div>
+
+            <!-- Host Management Controls -->
+            <div class="p-4 rounded-4 bg-light border d-flex flex-column flex-sm-row justify-content-between align-items-sm-center gap-3 mb-5">
+                <div>
+                    <h6 class="fw-bold mb-1">Manage this listing</h6>
+                    <p class="text-muted small mb-0">Update photos, pricing, details, or remove this property.</p>
+                </div>
+                <div class="d-flex gap-2">
+                    <a href="/listings/<%= listing._id %>/edit" class="btn btn-dark rounded-pill px-4 fw-semibold">
+                        <i class="fa-solid fa-pen-to-square me-1"></i> Edit
+                    </a>
+                    <button type="button" class="btn btn-outline-danger rounded-pill px-4 fw-semibold" data-bs-toggle="modal" data-bs-target="#deleteListingModal">
+                        <i class="fa-solid fa-trash me-1"></i> Delete
+                    </button>
+                </div>
+            </div>
+
+            <!-- Reviews Section -->
+            <section id="reviews" class="pt-2">
+                <div class="d-flex justify-content-between align-items-center mb-4">
+                    <h4 class="fw-bold mb-0">
+                        <i class="fa-solid fa-star text-warning me-2"></i>
+                        Guest Reviews (<%= reviewCount %>)
+                    </h4>
+                    <% if (avgRating) { %>
+                        <span class="fw-bold fs-5"><%= avgRating %> / 5.0</span>
+                    <% } %>
+                </div>
+
+                <!-- Leave a Review Form -->
+                <div class="wl-form-card p-4 mb-4">
+                    <h6 class="fw-bold mb-3">Leave a Review</h6>
+                    <form action="/listings/<%= listing._id %>/reviews" method="POST" novalidate class="needs-validation">
+                        <div class="row g-3">
+                            <div class="col-md-6">
+                                <label for="reviewAuthor" class="form-label small fw-semibold">Your Name</label>
+                                <input type="text" id="reviewAuthor" name="review[authorName]" class="form-control" placeholder="e.g. Aarav Sharma" required>
+                                <div class="invalid-feedback">Please enter your name.</div>
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label small fw-semibold d-block">Rating</label>
+                                <div class="star-picker">
+                                    <input type="radio" id="star5" name="review[rating]" value="5" checked>
+                                    <label for="star5" title="5 stars"><i class="fa-solid fa-star"></i></label>
+                                    <input type="radio" id="star4" name="review[rating]" value="4">
+                                    <label for="star4" title="4 stars"><i class="fa-solid fa-star"></i></label>
+                                    <input type="radio" id="star3" name="review[rating]" value="3">
+                                    <label for="star3" title="3 stars"><i class="fa-solid fa-star"></i></label>
+                                    <input type="radio" id="star2" name="review[rating]" value="2">
+                                    <label for="star2" title="2 stars"><i class="fa-solid fa-star"></i></label>
+                                    <input type="radio" id="star1" name="review[rating]" value="1">
+                                    <label for="star1" title="1 star"><i class="fa-solid fa-star"></i></label>
+                                </div>
+                            </div>
+                            <div class="col-12">
+                                <label for="reviewComment" class="form-label small fw-semibold">Your Experience</label>
+                                <textarea id="reviewComment" name="review[comment]" rows="3" class="form-control" placeholder="Share what you loved about the stay..." required></textarea>
+                                <div class="invalid-feedback">Please write a short review comment.</div>
+                            </div>
+                            <div class="col-12">
+                                <button type="submit" class="btn wl-btn-primary rounded-pill px-4 fw-semibold">
+                                    Post Review
+                                </button>
+                            </div>
+                        </div>
+                    </form>
+                </div>
+
+                <!-- Review List -->
+                <% if (reviewCount === 0) { %>
+                    <div class="p-4 rounded-4 bg-light text-center text-muted border">
+                        No reviews yet. Be the first traveler to review this stay!
+                    </div>
+                <% } else { %>
+                    <div class="row g-3">
+                        <% for (let review of listing.reviews) {
+                            const initial = (review.authorName || "T").charAt(0).toUpperCase();
+                        %>
+                            <div class="col-md-6">
+                                <div class="review-card h-100 d-flex flex-column justify-content-between">
+                                    <div>
+                                        <div class="d-flex justify-content-between align-items-start mb-2">
+                                            <div class="d-flex align-items-center gap-2">
+                                                <div class="avatar-circle"><%= initial %></div>
+                                                <div>
+                                                    <div class="fw-bold small"><%= review.authorName || "Traveler" %></div>
+                                                    <div class="text-muted" style="font-size: 0.75rem;">
+                                                        <%= new Date(review.createdAt).toLocaleDateString("en-IN", { month: "short", year: "numeric" }) %>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                            <span class="badge bg-warning-subtle text-dark border">
+                                                <i class="fa-solid fa-star text-warning"></i> <%= review.rating %>
+                                            </span>
+                                        </div>
+                                        <p class="small text-secondary mb-3"><%= review.comment %></p>
+                                    </div>
+                                    <form method="POST" action="/listings/<%= listing._id %>/reviews/<%= review._id %>?_method=DELETE" class="text-end">
+                                        <button type="submit" class="btn btn-link btn-sm text-danger text-decoration-none p-0">
+                                            <i class="fa-regular fa-trash-can me-1"></i>Remove
+                                        </button>
+                                    </form>
+                                </div>
+                            </div>
+                        <% } %>
+                    </div>
+                <% } %>
+            </section>
+        </div>
+
+        <!-- Right Sticky Booking Calculator Column -->
+        <div class="col-lg-5">
+            <div class="booking-card" id="bookingCalculator" data-price="<%= listing.price != null ? listing.price : 0 %>">
+                <div class="d-flex justify-content-between align-items-baseline mb-3">
+                    <div>
+                        <span class="fs-3 fw-bold">&#8377;<%= listing.price != null ? listing.price.toLocaleString("en-IN") : "N/A" %></span>
+                        <span class="text-muted"> / night</span>
+                    </div>
+                    <% if (avgRating) { %>
+                        <span class="small fw-semibold"><i class="fa-solid fa-star text-warning"></i> <%= avgRating %></span>
+                    <% } %>
+                </div>
+
+                <div class="border rounded-4 p-3 mb-3 bg-light">
+                    <div class="row g-2">
+                        <div class="col-6">
+                            <label for="checkInDate" class="form-label small fw-bold text-uppercase mb-1">Check-in</label>
+                            <input type="date" id="checkInDate" class="form-control form-control-sm">
+                        </div>
+                        <div class="col-6">
+                            <label for="checkOutDate" class="form-label small fw-bold text-uppercase mb-1">Check-out</label>
+                            <input type="date" id="checkOutDate" class="form-control form-control-sm">
+                        </div>
+                        <div class="col-12 mt-2">
+                            <label for="guestCountSelect" class="form-label small fw-bold text-uppercase mb-1">Guests</label>
+                            <select id="guestCountSelect" class="form-select form-select-sm">
+                                <% const maxG = listing.guests || 4; for (let g = 1; g <= maxG; g++) { %>
+                                    <option value="<%= g %>"><%= g %> Guest<%= g > 1 ? "s" : "" %></option>
+                                <% } %>
+                            </select>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="d-grid mb-3">
+                    <button type="button" class="btn wl-btn-primary btn-lg rounded-pill fw-bold" data-bs-toggle="modal" data-bs-target="#bookingSuccessModal">
+                        Reserve Stay
+                    </button>
+                </div>
+
+                <p class="text-center text-muted small mb-3">You won't be charged yet — instant estimate</p>
+
+                <div class="d-flex justify-content-between small mb-2">
+                    <span class="text-muted" id="calcNightsLabel">&#8377;0 &times; 3 nights</span>
+                    <span class="fw-semibold" id="calcSubtotal">&#8377;0</span>
+                </div>
+                <div class="d-flex justify-content-between small mb-3">
+                    <span class="text-muted">Taxes &amp; GST (18%)</span>
+                    <span class="fw-semibold" id="calcTax">&#8377;0</span>
+                </div>
+                <hr>
+                <div class="d-flex justify-content-between fw-bold fs-5">
+                    <span>Total</span>
+                    <span id="calcTotal">&#8377;0</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Related Stays -->
+    <% if (relatedListings && relatedListings.length > 0) { %>
+        <section class="mt-5 pt-4 border-top">
+            <h4 class="fw-bold mb-4">More places you might love</h4>
+            <div class="row row-cols-1 row-cols-md-3 g-4">
+                <% for (let rel of relatedListings) { %>
+                    <div class="col">
+                        <a href="/listings/<%= rel._id %>" class="text-decoration-none text-dark">
+                            <div class="listing-card p-2">
+                                <div class="listing-img-wrapper mb-2">
+                                    <img
+                                        src="<%= rel.image && rel.image.url ? rel.image.url : 'https://placehold.co/600x450?text=WanderLust+Stay' %>"
+                                        alt="<%= rel.title %>"
+                                        onerror="this.src='https://placehold.co/600x450?text=WanderLust+Stay'"
+                                    >
+                                </div>
+                                <div class="fw-bold"><%= rel.title %></div>
+                                <div class="text-muted small"><%= rel.location %>, <%= rel.country %></div>
+                                <div class="fw-semibold small mt-1">&#8377;<%= rel.price != null ? rel.price.toLocaleString("en-IN") : "N/A" %> / night</div>
+                            </div>
+                        </a>
+                    </div>
+                <% } %>
+            </div>
+        </section>
+    <% } %>
 </div>
 
+<!-- Delete Confirmation Modal -->
+<div class="modal fade" id="deleteListingModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content rounded-4 border-0 shadow">
+            <div class="modal-header border-0">
+                <h5 class="modal-title fw-bold">Delete this listing?</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body text-muted">
+                Are you sure you want to permanently remove <strong><%= listing.title %></strong> and all of its reviews? This action cannot be undone.
+            </div>
+            <div class="modal-footer border-0">
+                <button type="button" class="btn btn-light rounded-pill px-4" data-bs-dismiss="modal">Cancel</button>
+                <form method="POST" action="/listings/<%= listing._id %>?_method=DELETE">
+                    <button type="submit" class="btn btn-danger rounded-pill px-4 fw-semibold">Yes, Delete</button>
+                </form>
+            </div>
+        </div>
+    </div>
 </div>
 
-<div class="btns">
-    <a href="/listings/<%= listing._id %>/edit"
-       class="btn btn-dark col-1 offset-3 edit-btn">Edit</a>
-
-<hr><hr>
-
-<form method="POST" action="/listings/<%= listing._id %>?_method=DELETE">
-    <button class="btn btn-dark offset-5">Delete</button>
-</form>
-
+<!-- Booking Confirmation Modal -->
+<div class="modal fade" id="bookingSuccessModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content rounded-4 border-0 shadow">
+            <div class="modal-body p-4 text-center">
+                <div class="mb-3">
+                    <span class="d-inline-flex align-items-center justify-content-center rounded-circle bg-success-subtle text-success" style="width: 64px; height: 64px; font-size: 1.75rem;">
+                        <i class="fa-solid fa-check"></i>
+                    </span>
+                </div>
+                <h4 class="fw-bold mb-2">Reservation Request Ready!</h4>
+                <p class="text-muted mb-2"><strong><%= listing.title %></strong> in <%= listing.location %>, <%= listing.country %></p>
+                <p class="small fw-semibold text-dark bg-light rounded-3 p-2 mb-4" id="bookingModalSummary"></p>
+                <button type="button" class="btn wl-btn-primary rounded-pill px-5 fw-semibold" data-bs-dismiss="modal">
+                    Done
+                </button>
+            </div>
+        </div>
+    </div>
 </div>

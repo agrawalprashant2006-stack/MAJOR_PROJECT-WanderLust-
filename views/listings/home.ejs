@@ -1,0 +1,176 @@
+<% layout("/layouts/boilerplate") %>
+
+<!-- Hero Section -->
+<section class="hero-section">
+    <div class="container py-5">
+        <div class="row align-items-center">
+            <div class="col-lg-8">
+                <div class="hero-badge mb-3">
+                    <i class="fa-solid fa-sparkles text-warning"></i>
+                    <span><%= totalCount %>+ Handpicked Stays Across <%= countryCount %> Countries</span>
+                </div>
+                <h1 class="hero-title mb-3">
+                    Find your next unforgettable stay, anywhere.
+                </h1>
+                <p class="fs-5 text-white-50 mb-4" style="max-width: 600px;">
+                    From cliffside oceanfront villas and alpine ski chalets to hidden forest treehouses — explore curated homes built for real travelers.
+                </p>
+
+                <!-- Quick Search Card -->
+                <form action="/listings" method="GET" class="hero-search-card">
+                    <div class="row g-2 align-items-center">
+                        <div class="col-md-5">
+                            <div class="input-group">
+                                <span class="input-group-text bg-transparent border-0 text-muted">
+                                    <i class="fa-solid fa-location-dot text-danger"></i>
+                                </span>
+                                <input
+                                    type="text"
+                                    name="q"
+                                    class="form-control border-0 shadow-none"
+                                    placeholder="Where are you going?"
+                                >
+                            </div>
+                        </div>
+                        <div class="col-md-4 border-start-md">
+                            <select name="category" class="form-select border-0 shadow-none text-dark">
+                                <option value="All">All Categories</option>
+                                <% for (let cat of categories) { %>
+                                    <option value="<%= cat %>"><%= cat %></option>
+                                <% } %>
+                            </select>
+                        </div>
+                        <div class="col-md-3 d-grid">
+                            <button type="submit" class="btn wl-btn-primary rounded-pill py-2 fw-semibold">
+                                <i class="fa-solid fa-magnifying-glass me-1"></i> Explore Stays
+                            </button>
+                        </div>
+                    </div>
+                </form>
+
+                <div class="d-flex flex-wrap gap-3 mt-4 small text-white-50">
+                    <span><i class="fa-solid fa-shield-check text-white me-1"></i> Instant price transparency</span>
+                    <span><i class="fa-solid fa-heart text-white me-1"></i> Save your favorite stays</span>
+                    <span><i class="fa-solid fa-star text-warning me-1"></i> Verified guest reviews</span>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Quick Category Strip -->
+<section class="py-5 bg-white">
+    <div class="container">
+        <div class="d-flex justify-content-between align-items-end mb-4">
+            <div>
+                <span class="text-uppercase text-danger fw-bold small">Browse by vibe</span>
+                <h2 class="fw-bold mt-1 mb-0">Explore by Category</h2>
+            </div>
+            <a href="/listings" class="btn btn-outline-dark rounded-pill btn-sm px-3 fw-semibold">
+                View All <i class="fa-solid fa-arrow-right ms-1"></i>
+            </a>
+        </div>
+
+        <div class="row g-3">
+            <% const categoryCards = [
+                { name: "Beachfront", icon: "fa-umbrella-beach", desc: "Ocean views & sandy shores" },
+                { name: "Mountains", icon: "fa-mountain-sun", desc: "Alpine peaks & fresh air" },
+                { name: "Cabins", icon: "fa-house-chimney", desc: "Cozy timber & lake escapes" },
+                { name: "Iconic Cities", icon: "fa-city", desc: "Vibrant urban lofts" },
+                { name: "Castles", icon: "fa-chess-rook", desc: "Historic villas & estates" },
+                { name: "Amazing Pools", icon: "fa-water-ladder", desc: "Private infinity pools" },
+                { name: "Treehouses", icon: "fa-tree", desc: "Elevated forest retreats" },
+                { name: "Luxury", icon: "fa-gem", desc: "Five-star architectural gems" },
+            ]; %>
+
+            <% for (let item of categoryCards) { %>
+                <div class="col-6 col-md-3">
+                    <a href="/listings?category=<%= encodeURIComponent(item.name) %>" class="text-decoration-none">
+                        <div class="stat-card h-100 d-flex align-items-center gap-3 listing-card">
+                            <div class="brand-icon-wrap flex-shrink-0" style="width: 44px; height: 44px; background: var(--brand-soft); color: var(--brand); box-shadow: none;">
+                                <i class="fa-solid <%= item.icon %>"></i>
+                            </div>
+                            <div>
+                                <div class="fw-bold text-dark"><%= item.name %></div>
+                                <div class="text-muted small"><%= item.desc %></div>
+                            </div>
+                        </div>
+                    </a>
+                </div>
+            <% } %>
+        </div>
+    </div>
+</section>
+
+<!-- Featured Stays -->
+<section class="py-5" style="background: var(--bg-soft);">
+    <div class="container">
+        <div class="d-flex justify-content-between align-items-end mb-4">
+            <div>
+                <span class="text-uppercase text-danger fw-bold small">Curated picks</span>
+                <h2 class="fw-bold mt-1 mb-0">Featured Stays</h2>
+            </div>
+            <a href="/listings" class="btn wl-btn-primary rounded-pill btn-sm px-3 fw-semibold">
+                Explore All <%= totalCount %> Stays
+            </a>
+        </div>
+
+        <div class="row row-cols-1 row-cols-md-2 row-cols-lg-3 g-4">
+            <% for (let listing of featuredListings) { %>
+                <div class="col">
+                    <div class="listing-card p-2">
+                        <div class="listing-img-wrapper mb-3">
+                            <a href="/listings/<%= listing._id %>" class="d-block w-100 h-100">
+                                <img
+                                    src="<%= listing.image && listing.image.url ? listing.image.url : 'https://images.unsplash.com/photo-1507525428034-b723cf961d3e?auto=format&fit=crop&w=800&q=80' %>"
+                                    alt="<%= listing.title %>"
+                                    onerror="this.src='https://placehold.co/600x450?text=WanderLust+Stay'"
+                                >
+                            </a>
+                            <span class="listing-category-pill">
+                                <%= listing.category || "Trending" %>
+                            </span>
+                            <button type="button" class="wishlist-btn" data-id="<%= listing._id %>" aria-label="Save listing">
+                                <i class="fa-regular fa-heart"></i>
+                            </button>
+                        </div>
+                        <a href="/listings/<%= listing._id %>" class="text-decoration-none text-dark d-block px-1 pb-2">
+                            <div class="d-flex justify-content-between align-items-start gap-2">
+                                <h5 class="listing-title"><%= listing.title %></h5>
+                            </div>
+                            <div class="text-muted small mb-2">
+                                <i class="fa-solid fa-location-dot text-danger me-1"></i>
+                                <%= listing.location %>, <%= listing.country %>
+                            </div>
+                            <div class="fw-bold text-dark">
+                                &#8377;<%= listing.price != null ? listing.price.toLocaleString("en-IN") : "N/A" %>
+                                <span class="fw-normal text-muted small">/ night</span>
+                            </div>
+                        </a>
+                    </div>
+                </div>
+            <% } %>
+        </div>
+    </div>
+</section>
+
+<!-- Host CTA Banner -->
+<section class="py-5 bg-white">
+    <div class="container">
+        <div class="rounded-4 p-4 p-md-5 text-white d-flex flex-column flex-lg-row justify-content-between align-items-lg-center gap-4"
+             style="background: linear-gradient(135deg, #1e293b 0%, #334155 100%);">
+            <div>
+                <span class="badge bg-danger rounded-pill mb-2 px-3 py-2">Become a Host</span>
+                <h2 class="fw-bold mb-2">Have a unique space to share?</h2>
+                <p class="text-white-50 mb-0" style="max-width: 560px;">
+                    List your villa, cabin, or city apartment in under two minutes with photo uploads, instant pricing, and traveler reviews.
+                </p>
+            </div>
+            <div class="flex-shrink-0">
+                <a href="/listings/new" class="btn wl-btn-primary btn-lg rounded-pill px-4 fw-semibold">
+                    <i class="fa-solid fa-house-medical me-2"></i> List Your Stay
+                </a>
+            </div>
+        </div>
+    </div>
+</section>

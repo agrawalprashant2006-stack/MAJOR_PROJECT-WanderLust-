@@ -1,0 +1,11 @@
+# Dependencies
+node_modules/
+
+# Environment variables
+.env
+
+# Uploaded images
+public/uploads/
+
+# Logs
+npm-debug.log*

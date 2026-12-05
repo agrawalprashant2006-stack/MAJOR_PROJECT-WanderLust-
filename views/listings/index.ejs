@@ -1,53 +1,167 @@
 <% layout("/layouts/boilerplate") %>
 
-<div class="container mt-4">
+<%
+const categoryIcons = {
+    All: "fa-border-all",
+    Trending: "fa-fire",
+    Beachfront: "fa-umbrella-beach",
+    Mountains: "fa-mountain-sun",
+    Cabins: "fa-house-chimney",
+    "Iconic Cities": "fa-city",
+    Castles: "fa-chess-rook",
+    "Amazing Pools": "fa-water-ladder",
+    Camping: "fa-campground",
+    Treehouses: "fa-tree",
+    Luxury: "fa-gem",
+};
+%>
 
-<h3 class="mb-4">All Listings</h3>
-
-<div class="row row-cols-lg-3 row-cols-md-2 row-cols-1">
-
-    <% for(let listing of allListings) { %>
-
-        <div class="col mb-4">
-
-            <a href="/listings/<%= listing._id %>" class="listing-link">
-
-                <div class="card">
-
-                    <img
-                        src="<%= listing.image.url %>"
-                        class="card-img-top"
-                        alt="<%= listing.title %>"
-                    >
-
-                    <div class="card-img-overlay">
-                        <h5 class="card-title"> </h5>
-                    </div>
-
-                    <div class="card-body">
-
-                        <h5 class="card-title">
-                            <%= listing.title %>
-                        </h5>
-
-                        <p class="card-text">
-                            <%= listing.description %>
-                        </p>
-
-                        <p class="card-text">
-                            <b>₹ <%= listing.price.toLocaleString("en-IN") %></b> / night
-                        </p>
-
-                    </div>
-
-                </div>
-
+<!-- Category Filter Bar -->
+<div class="category-bar-wrap sticky-top" style="top: 4.75rem; z-index: 1020;">
+    <div class="container">
+        <div class="category-scroll">
+            <a href="/listings<%= q ? '?q=' + encodeURIComponent(q) : '' %>"
+               class="category-item <%= activeCategory === 'All' ? 'active' : '' %>">
+                <i class="fa-solid <%= categoryIcons.All %>"></i>
+                <span>All Stays</span>
             </a>
-
+            <% for (let cat of categories) { %>
+                <a href="/listings?category=<%= encodeURIComponent(cat) %><%= q ? '&q=' + encodeURIComponent(q) : '' %><%= activeSort !== 'featured' ? '&sort=' + activeSort : '' %>"
+                   class="category-item <%= activeCategory === cat ? 'active' : '' %>">
+                    <i class="fa-solid <%= categoryIcons[cat] || 'fa-tag' %>"></i>
+                    <span><%= cat %></span>
+                </a>
+            <% } %>
         </div>
-
-    <% } %>
-
+    </div>
 </div>
 
+<div class="container py-4">
+    <!-- Controls Toolbar -->
+    <div class="d-flex flex-column flex-lg-row justify-content-between align-items-lg-center gap-3 mb-4">
+        <div>
+            <h2 class="fw-bold mb-1">
+                <% if (typeof savedMode !== 'undefined' && savedMode) { %>
+                    Your Saved Stays
+                <% } else if (q) { %>
+                    Results for "<%= q %>"
+                <% } else if (activeCategory && activeCategory !== "All") { %>
+                    <%= activeCategory %> Stays
+                <% } else { %>
+                    Explore All Stays
+                <% } %>
+            </h2>
+            <p class="text-muted small mb-0" id="listingsCountLabel">
+                Showing <%= allListings.length %> stay<%= allListings.length === 1 ? "" : "s" %>
+                <% if (activeMaxPrice) { %> &bull; Under &#8377;<%= Number(activeMaxPrice).toLocaleString("en-IN") %>/night<% } %>
+            </p>
+        </div>
+
+        <div class="d-flex flex-wrap align-items-center gap-2">
+            <!-- Sort & Max Price Filter Form -->
+            <form action="/listings" method="GET" class="d-flex flex-wrap align-items-center gap-2">
+                <% if (q) { %><input type="hidden" name="q" value="<%= q %>"><% } %>
+                <% if (activeCategory && activeCategory !== 'All') { %><input type="hidden" name="category" value="<%= activeCategory %>"><% } %>
+
+                <select name="maxPrice" class="form-select form-select-sm rounded-pill px-3" style="width: auto;" onchange="this.form.submit()" aria-label="Max price">
+                    <option value="">Any Budget</option>
+                    <option value="1200" <%= activeMaxPrice === '1200' ? 'selected' : '' %>>Up to &#8377;1,200</option>
+                    <option value="2000" <%= activeMaxPrice === '2000' ? 'selected' : '' %>>Up to &#8377;2,000</option>
+                    <option value="3500" <%= activeMaxPrice === '3500' ? 'selected' : '' %>>Up to &#8377;3,500</option>
+                    <option value="5000" <%= activeMaxPrice === '5000' ? 'selected' : '' %>>Up to &#8377;5,000</option>
+                </select>
+
+                <select name="sort" class="form-select form-select-sm rounded-pill px-3" style="width: auto;" onchange="this.form.submit()" aria-label="Sort listings">
+                    <option value="featured" <%= activeSort === 'featured' ? 'selected' : '' %>>Sort: Featured</option>
+                    <option value="price_asc" <%= activeSort === 'price_asc' ? 'selected' : '' %>>Price: Low to High</option>
+                    <option value="price_desc" <%= activeSort === 'price_desc' ? 'selected' : '' %>>Price: High to Low</option>
+                </select>
+            </form>
+
+            <!-- Tax Toggle -->
+            <div class="border rounded-pill px-3 py-1 bg-light d-flex align-items-center gap-2">
+                <div class="form-check form-switch m-0">
+                    <input class="form-check-input" type="checkbox" role="switch" id="taxToggle">
+                    <label class="form-check-label small fw-semibold" for="taxToggle">Incl. 18% taxes</label>
+                </div>
+            </div>
+
+            <% if (q || (activeCategory && activeCategory !== 'All') || activeMaxPrice || activeSort !== 'featured') { %>
+                <a href="/listings" class="btn btn-sm btn-outline-secondary rounded-pill px-3">
+                    <i class="fa-solid fa-xmark me-1"></i> Reset
+                </a>
+            <% } %>
+        </div>
+    </div>
+
+    <!-- Saved Empty State (shown via JS if ?saved=1 has 0 saved) -->
+    <div id="savedEmptyState" class="d-none text-center py-5 my-4 bg-light rounded-4 border">
+        <i class="fa-regular fa-heart fa-3x text-danger mb-3"></i>
+        <h4 class="fw-bold">No saved stays yet</h4>
+        <p class="text-muted mb-3">Tap the heart icon on any listing to save it for your next trip.</p>
+        <a href="/listings" class="btn wl-btn-primary rounded-pill px-4">Browse Stays</a>
+    </div>
+
+    <% if (allListings.length === 0) { %>
+        <div class="text-center py-5 my-4 bg-light rounded-4 border">
+            <i class="fa-solid fa-compass fa-3x text-muted mb-3"></i>
+            <h4 class="fw-bold">No stays match your search</h4>
+            <p class="text-muted mb-3">Try clearing your filters or searching for another city or country.</p>
+            <a href="/listings" class="btn wl-btn-primary rounded-pill px-4">Show All Stays</a>
+        </div>
+    <% } else { %>
+        <div class="row row-cols-1 row-cols-md-2 row-cols-lg-3 g-4">
+            <% for (let listing of allListings) {
+                const reviewCount = listing.reviews ? listing.reviews.length : 0;
+                const avgRating = reviewCount > 0
+                    ? (listing.reviews.reduce((sum, r) => sum + r.rating, 0) / reviewCount).toFixed(1)
+                    : null;
+            %>
+                <div class="col listing-grid-col" data-listing-id="<%= listing._id %>">
+                    <div class="listing-card p-2">
+                        <div class="listing-img-wrapper mb-3">
+                            <a href="/listings/<%= listing._id %>" class="d-block w-100 h-100">
+                                <img
+                                    src="<%= listing.image && listing.image.url ? listing.image.url : 'https://placehold.co/600x450?text=WanderLust+Stay' %>"
+                                    alt="<%= listing.title %>"
+                                    onerror="this.src='https://placehold.co/600x450?text=WanderLust+Stay'"
+                                >
+                            </a>
+                            <span class="listing-category-pill">
+                                <%= listing.category || "Trending" %>
+                            </span>
+                            <button type="button" class="wishlist-btn" data-id="<%= listing._id %>" aria-label="Save listing">
+                                <i class="fa-regular fa-heart"></i>
+                            </button>
+                        </div>
+
+                        <a href="/listings/<%= listing._id %>" class="text-decoration-none text-dark d-block px-1 pb-2">
+                            <div class="d-flex justify-content-between align-items-start gap-2">
+                                <h5 class="listing-title"><%= listing.title %></h5>
+                                <% if (avgRating) { %>
+                                    <span class="small fw-semibold flex-shrink-0">
+                                        <i class="fa-solid fa-star text-warning"></i> <%= avgRating %>
+                                    </span>
+                                <% } %>
+                            </div>
+
+                            <div class="text-muted small mb-1">
+                                <i class="fa-solid fa-location-dot text-danger me-1"></i>
+                                <%= listing.location %>, <%= listing.country %>
+                            </div>
+
+                            <p class="listing-desc-clamp mb-2">
+                                <%= listing.description %>
+                            </p>
+
+                            <div class="fw-bold text-dark">
+                                &#8377;<span class="listing-price-value" data-base-price="<%= listing.price != null ? listing.price : 0 %>"><%= listing.price != null ? listing.price.toLocaleString("en-IN") : "N/A" %></span>
+                                <span class="fw-normal text-muted small">/ <span class="tax-label">night</span></span>
+                            </div>
+                        </a>
+                    </div>
+                </div>
+            <% } %>
+        </div>
+    <% } %>
 </div>
