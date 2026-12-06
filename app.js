@@ -16,7 +16,7 @@ const PORT = process.env.PORT || 8080;
 const MONGO_URL = process.env.MONGO_URL || "mongodb://127.0.0.1:27017/wanderlust";
 
 // Ensure uploads directory exists
-const uploadsDir = path.join(__dirname, "public", "uploads");
+const uploadsDir = path.join("/tmp", "uploads");
 fs.mkdirSync(uploadsDir, { recursive: true });
 
 // Multer Configuration
